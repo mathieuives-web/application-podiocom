@@ -201,7 +201,8 @@ export async function syncIntegration(integrationId: string, opts: { force?: boo
       result = await syncEnableBanking(integ, creds as unknown as BankCreds);
     } else if (integ.provider === "SHINE") {
       // Shine Facture sans abonnement : un seul essai par jour au lieu de toutes les heures.
-      if (!opts.force && integ.status === "ERROR" && /abonnement Shine Facture/.test(integ.lastError ?? "")) {
+      // Shine en échec (pas d'abonnement, plusieurs sociétés à choisir...) : un seul essai par jour, pas toutes les heures.
+      if (!opts.force && integ.status === "ERROR") {
         const key = `shine-attempt:${integ.id}`;
         const last = Number((await prisma.appSetting.findUnique({ where: { key } }))?.value) || 0;
         if (Date.now() - last < 24 * 3600 * 1000) return { accounts: 0, transactions: 0, invoices: 0 };

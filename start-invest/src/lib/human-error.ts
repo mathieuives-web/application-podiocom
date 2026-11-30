@@ -13,6 +13,8 @@ export function humanError(raw: string | null | undefined): string {
   if (/accord .*expir|consent.*expir|session.*expir|\b401\b|unauthorized|invalid_grant/.test(m))
     return "L'autorisation a expiré : reconnectez ce service (bouton « Connecter » sur la page Connexions).";
   if (/\b403\b|forbidden/.test(m)) return "Accès refusé par le service : vérifiez l'identifiant ou reconnectez ce service.";
+  if (/multiple_organizations|more than one shine organization/.test(m))
+    return "Votre compte Shine donne accès à plusieurs sociétés et aucune n'est choisie : reconnectez Shine pour cette société (page Connexions, carte Shine Facture) en sélectionnant la bonne société.";
   if (/abonnement shine facture/.test(m)) return "Shine Facture n'est pas activé sur votre compte Shine : sans cet abonnement, déposez les factures dans Archives (ou retirez cette connexion).";
   if (/authenticationfailed|invalid credentials|auth.*failed|login failed|mot de passe incorrect|application-specific password/.test(m))
     return "Identifiant ou mot de passe refusé. Pour Gmail, il faut un « mot de passe d'application » (16 lettres), pas le mot de passe habituel.";
