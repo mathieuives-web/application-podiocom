@@ -36,13 +36,19 @@ export async function runDailyControl(opts: { force?: boolean } = {}) {
     const { computeCommissions, previousMonth } = await import("@/lib/team");
     const com = await computeCommissions();
     log.push(`Commissions : ${com.computed} calculée(s), ${com.changed} mise(s) à jour`);
-    if (day.endsWith("-01") && agentsConfigured()) {
+    // Relevé des commissions du mois précédent : le 1er, et rattrapé chaque matin jusqu'au 10 s'il n'a pas pu être fait
+    // (crédit IA épuisé, serveur redémarré...).
+    const creditOut = await import("@/lib/ai-cost").then((x) => x.creditRecentlyExhausted(15));
+    if (Number(day.slice(8, 10)) <= 10 && agentsConfigured() && !creditOut) {
       const m = previousMonth();
+      const monthStart = new Date(`${day.slice(0, 8)}01T00:00:00`);
       const agents = await loadAgents();
       const withStaff = await prisma.company.findMany({ where: { active: true, employees: { some: { active: true } } } });
       for (const c of withStaff) {
         const boss = agents.find((a) => a.slug.startsWith("directeur-ventes-") && a.structure === c.name) ?? agents.find((a) => a.slug.startsWith("dg-") && a.structure === c.name);
         if (!boss) continue;
+        const already = await prisma.agentRun.findFirst({ where: { kind: "COMMISSIONS", companyId: c.id, status: "DONE", startedAt: { gte: monthStart } } });
+        if (already) continue;
         await executeAgent({ model: "haiku",
           slug: boss.slug,
           kind: "COMMISSIONS",
