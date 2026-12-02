@@ -21,7 +21,7 @@ export function humanError(raw: string | null | undefined): string {
   if (/introuvable après \d+ étapes|page de connexion|robot n'a pas/.test(m))
     return "Le robot ne trouve pas la bonne page sur ce logiciel. Cliquez « Se reconnecter » (page Connexions), allez vous-même jusqu'à la liste voulue, puis cliquez « Je suis connecté » : le robot repartira de cette page chaque jour.";
   if (/enotfound|getaddrinfo|econnrefused|econnreset|network|fetch failed/.test(m)) return "Service injoignable pour le moment (réseau). Nouvel essai automatique, rien à faire.";
-  if (/\b50[0-4]\b|internal server error|bad gateway|service unavailable/.test(m)) return "Le service est en panne de son côté pour le moment. Nouvel essai automatique, rien à faire.";
+  if (/\b50[0-4]\b|internal server error|error interacting with aspsp|bad gateway|service unavailable/.test(m)) return "Le service est en panne de son côté pour le moment. Nouvel essai automatique, rien à faire.";
   // Erreur déjà en français et sans JSON : on la garde, raccourcie.
   const clean = raw.replace(/\{[\s\S]*\}/g, "").replace(/\s+/g, " ").replace(/[—:-]\s*$/, "").trim();
   return clean.length > 220 ? clean.slice(0, 217) + "…" : clean || "Erreur inconnue : relancez la connexion.";

@@ -188,7 +188,7 @@ export async function syncEnableBanking(integration: { id: string; companyId: st
       if (key) q.set("continuation_key", key);
       const path = `/accounts/${a.uid}/transactions?${q}`;
       const r = await api<{ transactions: Tx[]; continuation_key?: string | null }>(path).catch(async (e) => {
-        if (!/\b(408|429|50[234])\b/.test((e as Error).message)) throw e;
+        if (!/\b(408|429|50[234])\b|Error interacting with ASPSP|Internal server error/i.test((e as Error).message)) throw e; // panne passagère de la banque : un nouvel essai
         await new Promise((res) => setTimeout(res, 5000)); // la banque est lente : un nouvel essai
         return api<{ transactions: Tx[]; continuation_key?: string | null }>(path);
       });
